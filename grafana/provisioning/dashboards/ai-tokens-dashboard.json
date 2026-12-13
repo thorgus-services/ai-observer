@@ -19,7 +19,7 @@
       },
       {
         "name": "model",
-        "label": "Modelo",
+        "label": "Model",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "Prometheus" },
         "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, model)",
@@ -62,7 +62,7 @@
       },
       {
         "name": "phase",
-        "label": "Fase SDD",
+        "label": "SDD Phase",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "Prometheus" },
         "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_phase)",
@@ -84,7 +84,7 @@
       },
       {
         "name": "provider",
-        "label": "Provedor LLM",
+        "label": "LLM Provider",
         "type": "query",
         "datasource": { "type": "prometheus", "uid": "Prometheus" },
         "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, llm_provider)",
@@ -98,7 +98,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "Taxa de Prompt Cache Hit (%)",
+      "title": "Prompt Cache Hit Rate (%)",
       "type": "gauge",
       "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -126,7 +126,7 @@
     },
     {
       "id": 2,
-      "title": "Input Novo (Sem Cache)",
+      "title": "New Input (No Cache)",
       "type": "stat",
       "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -140,7 +140,7 @@
     },
     {
       "id": 3,
-      "title": "Tokens de Output (Código/Texto)",
+      "title": "Output Tokens (Code/Text)",
       "type": "stat",
       "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -154,7 +154,7 @@
     },
     {
       "id": 4,
-      "title": "Tokens de Thinking (Raciocínio Oculto)",
+      "title": "Thinking Tokens (Hidden Reasoning)",
       "type": "stat",
       "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -168,7 +168,7 @@
     },
     {
       "id": 5,
-      "title": "Consumo de Tokens por Tipo e Modelo",
+      "title": "Token Consumption by Type and Model",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -183,7 +183,7 @@
     },
     {
       "id": 6,
-      "title": "Tokens Injetados no Contexto por Tool / Sensor (Onde Otimizar)",
+      "title": "Tokens Injected into Context by Tool / Sensor (Where to Optimize)",
       "type": "bargauge",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -198,7 +198,7 @@
     },
     {
       "id": 7,
-      "title": "Tokens por Fase do SDD (spec → execution → retro)",
+      "title": "Tokens per SDD Phase (spec → execution → retro)",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
@@ -213,7 +213,7 @@
     },
     {
       "id": 8,
-      "title": "Tokens por Task (custo de cada tarefa da feature)",
+      "title": "Tokens per Task (cost of each feature task)",
       "type": "bargauge",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
