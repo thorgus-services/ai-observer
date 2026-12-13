@@ -25,8 +25,10 @@ Prometheus (9090, retenção 90d) ──▶ Grafana (3000, dashboard ai-observer
 | `prometheus` | 9090 | Scrape do collector (5s) |
 | `grafana` | 3000 | Dashboard provisionado (`AI Governance`) |
 
-Subir: `docker compose up -d --build`. O proxy monta `${REPOS_ROOT:-${HOME}/Projects}`
-em `/repos` (read-only) — ajuste `REPOS_ROOT` se seus repos vivem em outro lugar.
+Subir: `docker compose up -d --build`. O proxy roda em container e, sem esse mount, não
+enxerga o disco do host — por isso monta `${REPOS_ROOT:-${HOME}/Projects}` em `/repos`
+(read-only) para ler o estado do harness a cada export. Ajuste `REPOS_ROOT` se seus repos
+vivem em outro lugar.
 
 ## Como o enriquecimento dinâmico funciona
 - O CLI exporta métricas a cada **10s** com o Resource **congelado no launch** (limitação
