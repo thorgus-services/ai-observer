@@ -1,0 +1,231 @@
+{
+  "title": "AI Observer - Token & SDD Harness Governance",
+  "uid": "ai-observer-main",
+  "schemaVersion": 39,
+  "version": 4,
+  "refresh": "10s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "agent",
+        "label": "CLI Agent",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, ai_agent)",
+        "includeAll": true,
+        "multi": true,
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "model",
+        "label": "Modelo",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, model)",
+        "includeAll": true,
+        "multi": true,
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "repo",
+        "label": "Repo",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_repo)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "milestone",
+        "label": "Milestone",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_milestone)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "feature",
+        "label": "Feature",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_feature)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "phase",
+        "label": "Fase SDD",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_phase)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "task",
+        "label": "Task",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, sdd_task)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "provider",
+        "label": "Provedor LLM",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "Prometheus" },
+        "query": "label_values({__name__=~\"ai_observer_ai_agent_token_usage_total\"}, llm_provider)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Taxa de Prompt Cache Hit (%)",
+      "type": "gauge",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 50 },
+              { "color": "green", "value": 75 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "(sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"cache\"}[$__range])) / sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"input\"}[$__range]))) * 100",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Input Novo (Sem Cache)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "orange" } } },
+      "targets": [
+        {
+          "expr": "sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"input\"}[$__range])) - sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"cache\"}[$__range]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Tokens de Output (Código/Texto)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "blue" } } },
+      "targets": [
+        {
+          "expr": "sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"output\"}[$__range]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Tokens de Thinking (Raciocínio Oculto)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "purple" } } },
+      "targets": [
+        {
+          "expr": "sum(increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",type=\"thought\"}[$__range]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Consumo de Tokens por Tipo e Modelo",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "stacking": { "mode": "normal" } } } },
+      "targets": [
+        {
+          "expr": "sum by (model, type) (increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\"}[5m]))",
+          "legendFormat": "{{model}} - {{type}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Tokens Injetados no Contexto por Tool / Sensor (Onde Otimizar)",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "targets": [
+        {
+          "expr": "sum by (function_name, truncated) (increase({__name__=~\"ai_observer_ai_agent_tool_result_tokens_sum\",ai_agent=~\"$agent\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\",phase=\"injected\"}[$__range]))",
+          "legendFormat": "{{function_name}} (truncated={{truncated}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Tokens por Fase do SDD (spec → execution → retro)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "stacking": { "mode": "normal" } } } },
+      "targets": [
+        {
+          "expr": "sum by (sdd_phase) (increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\"}[5m]))",
+          "legendFormat": "{{sdd_phase}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Tokens por Task (custo de cada tarefa da feature)",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "targets": [
+        {
+          "expr": "sum by (sdd_feature, sdd_task) (increase({__name__=~\"ai_observer_ai_agent_token_usage_total\",ai_agent=~\"$agent\",model=~\"$model\",sdd_repo=~\"$repo\",sdd_milestone=~\"$milestone\",sdd_feature=~\"$feature\",sdd_phase=~\"$phase\",sdd_task=~\"$task\",llm_provider=~\"$provider\"}[$__range]))",
+          "legendFormat": "{{sdd_feature}} / {{sdd_task}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

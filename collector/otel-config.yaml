@@ -1,0 +1,68 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+
+  transform:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        statements:
+          - set(resource.attributes["ai_agent"], resource.attributes["service.name"]) where resource.attributes["service.name"] != nil
+          - set(resource.attributes["ai_agent"], "unknown-cli") where resource.attributes["ai_agent"] == nil
+      - context: metric
+        statements:
+          - set(metric.name, "ai_agent.token.usage") where metric.name == "qwen-code.token.usage" or metric.name == "qwen_code.token.usage" or metric.name == "claude_code.token.usage"
+          - set(metric.name, "ai_agent.tool.result.tokens") where metric.name == "qwen-code.tool.result.tokens" or metric.name == "qwen_code.tool.result.tokens"
+
+  queue_batch:
+    batch:
+      enabled: true
+      sizer: items
+      min_size: 512
+      flush_timeout: 5s
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    namespace: "ai_observer"
+    metric_expiration: 1h
+    resource_constant_labels:
+      included:
+        - "ai_agent"
+        - "service.name"
+        - "sdd.repo"
+        - "sdd.milestone"
+        - "sdd.feature"
+        - "sdd.phase"
+        - "sdd.task"
+        - "llm.provider"
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, transform, queue_batch]
+      exporters: [prometheus, debug]
+
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, queue_batch]
+      exporters: [debug]
+
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, queue_batch]
+      exporters: [debug]

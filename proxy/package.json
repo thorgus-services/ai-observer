@@ -1,0 +1,15 @@
+{
+  "name": "sdd-otlp-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OTLP gRPC proxy that enriches SDD resource attributes from harness disk state at export time",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.0"
+  }
+}

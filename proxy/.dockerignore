@@ -1,0 +1,3 @@
+node_modules
+*.test.mjs
+e2e-local.mjs

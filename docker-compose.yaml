@@ -1,0 +1,74 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: ai-observer-collector
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./collector/otel-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "4327:4317"   # OTLP gRPC direto (bypass do proxy SDD; o alias aponta para 4317 = proxy)
+      - "4318:4318"   # OTLP HTTP (OpenCode, scripts locais)
+      - "8889:8889"   # Métricas expostas para o Prometheus
+    networks:
+      - ai-observer-net
+    restart: unless-stopped
+
+  sdd-proxy:
+    build: ./proxy
+    container_name: ai-observer-sdd-proxy
+    environment:
+      - REPOS_ROOT=/repos
+      - COLLECTOR_TARGET=otel-collector:4317
+    volumes:
+      - ${REPOS_ROOT:-${HOME}/Projects}:/repos:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC — enriquece sdd.* a partir do estado do harness em disco
+    networks:
+      - ai-observer-net
+    depends_on:
+      - otel-collector
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ai-observer-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yaml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=90d"
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - otel-collector
+    networks:
+      - ai-observer-net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ai-observer-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - ai-observer-net
+    restart: unless-stopped
+
+networks:
+  ai-observer-net:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  grafana_data:
